@@ -1,0 +1,48 @@
+@top Script { statement* }
+
+@skip { space }
+
+statement {
+  Comment |
+  Instruction |
+  Repeat
+}
+
+Instruction {
+  BodyPart Colon Action (Colon Modifier)*
+}
+
+Repeat {
+  kw<"repeat"> Colon Number
+}
+
+Modifier {
+  ParamName Number
+}
+
+// Helper to create specific keywords from Identifiers
+kw<term> { @specialize[@name={term}]<Identifier, term> }
+
+BodyPart {
+  kw<"head"> | kw<"torso"> | kw<"leftarm"> | kw<"rightarm">
+}
+
+Action {
+  kw<"Default"> | kw<"Move"> | kw<"CarryItem"> | kw<"UseItem"> | kw<"Talk"> |
+  kw<"Dance"> | kw<"Wave"> | kw<"Respect"> | kw<"Sit"> | kw<"Sleep"> | kw<"Idle">
+}
+
+ParamName {
+  kw<"dx"> | kw<"dy"> | kw<"dd"> | kw<"frame">
+}
+
+@tokens {
+  space { $[\u0020\t\r\n]+ }
+  Comment { "#" ![\n]* }
+  Colon { ":" }
+  Number { "-"? $[0-9]+ }
+  Identifier { $[a-zA-Z]+ }
+
+  // Ensures Comments and Numbers take precedence over standard Identifiers
+  @precedence { Comment, Number, Identifier }
+}

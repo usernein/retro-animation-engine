@@ -1,0 +1,45 @@
+{
+  "name": "dance-editor",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "rsbuild build",
+    "check": "biome check --write",
+    "dev": "rsbuild --open",
+    "format": "biome format --write",
+    "preview": "rsbuild preview"
+  },
+  "dependencies": {
+    "@codemirror/autocomplete": "^6.20.1",
+    "@codemirror/commands": "^6.10.3",
+    "@codemirror/lang-javascript": "^6.2.5",
+    "@codemirror/view": "^6.41.1",
+    "@gfazioli/mantine-window": "^3.1.0",
+    "@mantine/core": "^9.1.1",
+    "@mantine/hooks": "^9.1.1",
+    "@rsbuild/plugin-react": "^2.0.0",
+    "@uiw/codemirror-theme-vscode": "^4.25.9",
+    "@uiw/react-codemirror": "^4.25.9",
+    "react": "^19.2.5",
+    "react-dom": "^19.2.5",
+    "valtio": "^2.3.2"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.4.12",
+    "@codemirror/language": "^6.12.3",
+    "@lezer/generator": "^1.8.0",
+    "@lezer/highlight": "^1.2.3",
+    "@lezer/lr": "^1.4.10",
+    "@rsbuild/core": "^2.0.0",
+    "@rsbuild/plugin-preact": "^1.7.2",
+    "@tailwindcss/postcss": "^4.2.2",
+    "@types/react": "^19.2.14",
+    "@types/react-dom": "^19.2.3",
+    "postcss": "^8.5.13",
+    "postcss-preset-mantine": "^1.18.0",
+    "postcss-simple-vars": "^7.0.1",
+    "tailwindcss": "^4.2.2",
+    "typescript": "^6.0.3"
+  }
+}
