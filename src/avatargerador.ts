@@ -9,15 +9,17 @@ type Proxy = {
   direction: number | null;
   dance: number | null;
   text: string;
+  compiled: any[];
 };
 export const state = proxy<Proxy>({
   text: (localStorage.getItem("code-text-0") ?? ""),
   display: null,
   figure:
-    'hd-9835-27.lg-270-1408.cp-10046-4006-1408.ch-210-4007',
+    'hd-9835-27.lg-270-1408.cp-10046-4006-1408.ch-210-4007', // from habblet
   effect: 0,
   direction: 2,
   dance: 0,
+  compiled: [],
 });
 subscribe(state, () => {
   localStorage.setItem("code-text-0", state.text);
@@ -215,8 +217,9 @@ function setupCanvas() {
   canvasEl.height = 450;
   ctx = canvasEl.getContext('2d');
 
-  if (state.display) {
-    state.display().innerHTML = '';
-    state.display().appendChild(canvasEl);
+  const el = state.display?.();
+  if (el) {
+    el.innerHTML = '';
+    el.appendChild(canvasEl);
   }
 }

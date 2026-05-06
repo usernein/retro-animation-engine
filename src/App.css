@@ -4,7 +4,7 @@
   margin: 0;
   color: #fff;
   font-family: Inter, Avenir, Helvetica, Arial, sans-serif;
-  background-image: linear-gradient(to bottom, #020917, #101725);
+  background: #2d2d2d;
 
   height: 100dvh;
 }
@@ -34,7 +34,7 @@ canvas {
   transform: scale(2);
 }
 
-.mantine-ScrollArea-content:has(> .cm-theme) {
+.mantine-ScrollArea-content:has(.cm-theme) {
   height: 100%;
 }
 
@@ -44,4 +44,8 @@ canvas {
 
 .main-center {
   gap: 6px;
+}
+
+.cm-gutter.cm-lineNumbers {
+  min-width: 30px;
 }

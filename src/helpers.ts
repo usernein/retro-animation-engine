@@ -1,4 +1,4 @@
-import { avatarManager, getEffectManager } from "./avatargerador";
+import { avatarManager, getEffectManager, state } from "./avatargerador";
 
 export function decompileAnimationShorthand(framesArray: any) {
   if (!framesArray || framesArray.length === 0) return '';
@@ -136,7 +136,7 @@ export function compileAnimationShorthand(input) {
       let action = parts[1];
       const allowedActions = "Default Move CarryItem UseItem Talk Dance Wave Respect Sit Sleep Idle Blow".split(" ");
       for (const a of allowedActions) {
-        if (action.toLowerCase() == a.toLowerCase()) {
+        if ((action ?? "").toLowerCase() == a.toLowerCase()) {
           action = a;
           break;
         }
@@ -288,4 +288,6 @@ export function changeEffect(code: string, effect: number = null) {
     animation.frames = compiled;
     avatarManager.structure.registerAnimation(effects[0]._animation);
   }
+
+  state.compiled = compiled
 }

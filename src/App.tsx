@@ -1,19 +1,23 @@
-import { Center, Title } from '@mantine/core';
+import { Button, Center, NumberInput, Stack, Text } from '@mantine/core';
 import { animation } from './language';
 import { vscodeDark } from '@uiw/codemirror-theme-vscode';
 import CodeMirror, { Prec } from '@uiw/react-codemirror';
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSnapshot } from 'valtio';
 import './App.css';
 import { init, state } from './avatargerador';
 import { changeEffect } from './helpers';
+import { json } from '@codemirror/lang-json';
 
-import { keymap } from "@codemirror/view";
+import { GutterMarker, keymap } from "@codemirror/view";
 import { insertNewlineAndIndent } from "@codemirror/commands";
 import { startCompletion } from "@codemirror/autocomplete";
 import { EditorView } from "@codemirror/view";
 import { selectedCompletion } from "@codemirror/autocomplete";
 import { Window, type WindowProps } from '@gfazioli/mantine-window';
+import { useLocalStorage } from '@mantine/hooks';
+import { createNitroFile } from './nitro';
+import { Examples } from './examples';
 
 export const completionHoverListener = EditorView.updateListener.of((update) => {
   // 1. Grab the hovered completion from before and after this exact keystroke/update
@@ -176,9 +180,8 @@ function Code() {
       style={{
         color: 'black',
         fontSize: 12,
-        height: "100%",
+        flex: 1,
         width: "100%",
-        padding: "50px 50px 50px 0px"
       }}
       height="100%"
       width="100%"
@@ -186,11 +189,80 @@ function Code() {
       theme={vscodeDark}
       extensions={[animation(), autoOpenOnEnter, completionHoverListener, completionAcceptedListener]}
       onChange={onChange}
+      autoFocus
     />
   );
 }
 
+function Preview(props: { dance: number }) {
+  const compiled = useSnapshot(state).compiled;
+
+  const id = `dance.${props.dance}`;
+  const name = `Dance ${props.dance}`;
+  const nameWithoutSpaces = name.replace(" ", "");
+  const filename = nameWithoutSpaces+".json";
+  const nitroFilename = nameWithoutSpaces+".nitro";
+
+  const value = {
+    animations: {
+      [name]: {
+name: id,
+desc: name,
+frames: compiled
+      }
+    },
+    name: nameWithoutSpaces
+  }
+
+  const download = () => {
+    const filesToPack = [
+        {
+            name: filename,
+            content: JSON.stringify(value)
+        }
+    ];
+
+    // Generate the binary file
+    createNitroFile(filesToPack).then((binaryArray) => {
+        console.log("Nitro file created. Total bytes:", binaryArray.length);
+
+        // Optional: Trigger a browser download
+        const blob = new Blob([new Uint8Array(binaryArray)], { type: "application/octet-stream" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = nitroFilename;
+        a.click();
+    });
+  }
+
+  return (
+    <Stack h="100%" w="100%" style={{position: "relative"}}>
+      <Button color="gray.7" size='xs' onClick={download} style={{position: "absolute", top: 10, right: 20, zIndex: 100}}>Download</Button>
+    <CodeMirror
+      style={{
+        color: 'black',
+        fontSize: 12,
+        height: "100%",
+        width: "100%",
+      }}
+      height="100%"
+      width="100%"
+      value={JSON.stringify(value, null, 2)}
+      theme={vscodeDark}
+      extensions={[json()]}
+      autoFocus
+      readOnly
+    />
+  </Stack>
+  );
+}
+
 const App = () => {
+  const [danceNumber, setDanceNumber] = useLocalStorage({
+    key: 'danceNumber',
+    defaultValue: 99,
+  });
   return (
     <Center w="100%" h="100%" className='main-center'>
         {/*<Window
@@ -217,7 +289,28 @@ const App = () => {
           // persistState={true}
           collapsable={false}
         >*/}
+        <Stack gap={22} p="50px 50px 50px 0px" w="100%" h="100%">
+
+            <Text size="xs" mb="-22px">Hibisco animation code:</Text>
+          <Stack gap={0} h="100%" style={{overflow: "auto"}}>
           <Code />
+          </Stack>
+
+          <Stack gap={0}>
+            <Text size="xs">Hibisco dance samples:</Text>
+          <Examples />
+          </Stack>
+
+          <Stack gap={0} h="20%">
+            <Text size="xs">Nitro file preview:</Text>
+          <Preview dance={danceNumber} />
+          </Stack>
+
+          <Stack gap={0}>
+            <Text size="xs">Dance number:</Text>
+          <NumberInput value={danceNumber} onChange={v => setDanceNumber(Number(v))} variant='filled' styles={{input: {background: "#1e1e1e", border: "none"}}} />
+          </Stack>
+        </Stack>
         {/*</Window>*/}
     </Center>
   );
